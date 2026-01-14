@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use tempfile::NamedTempFile;
 use tokio::io::AsyncWriteExt;
 
+use crate::auth::AuthUser;
 use crate::db::{queries, Database};
 use crate::metadata::exif;
 use crate::models::{MediaItem, MediaType};
@@ -20,6 +21,7 @@ pub struct AppState {
 }
 
 pub async fn upload_media(
+    auth: AuthUser,
     State(state): State<AppState>,
     mut multipart: Multipart,
 ) -> Result<Json<MediaItem>, (StatusCode, String)> {
@@ -171,6 +173,7 @@ pub async fn upload_media(
         width,
         height,
         duration: None,
+        user_id: auth.user_id,
     };
 
     let conn = state.db.get_connection();

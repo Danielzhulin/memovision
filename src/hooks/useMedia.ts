@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '../services/api';
-import { MediaItem, Tag } from '../types';
 
 // Query keys
 export const mediaKeys = {

@@ -1,94 +1,55 @@
-import { useState } from 'react';
-import { MediaUpload } from './components/MediaUpload';
-import { MediaGallery } from './components/MediaGallery';
-import { SearchBar, SearchFilters } from './components/SearchBar';
-import { TagManager } from './components/TagManager';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Login } from './pages/Login';
+import { Register } from './pages/Register';
+import { MainLayout } from './layouts/MainLayout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { GalleryPage } from './pages/GalleryPage';
+import { UploadPage } from './pages/UploadPage';
+import { TagsPage } from './pages/TagsPage';
 import './App.css';
 
-type View = 'gallery' | 'upload' | 'tags';
-
 function App() {
-  const [currentView, setCurrentView] = useState<View>('gallery');
-  const [searchFilters, setSearchFilters] = useState<SearchFilters | null>(null);
-
-  const handleSearch = (filters: SearchFilters) => {
-    setSearchFilters(filters);
-  };
-
-  const handleClearSearch = () => {
-    setSearchFilters(null);
-  };
-
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Header */}
-      <header style={{
-        padding: '16px 24px',
-        borderBottom: '1px solid #ddd',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <h1 style={{ margin: 0, fontSize: '24px' }}>Memovision</h1>
-        <nav style={{ display: 'flex', gap: '12px' }}>
-          <button
-            onClick={() => setCurrentView('gallery')}
-            style={{
-              padding: '8px 16px',
-              cursor: 'pointer',
-              backgroundColor: currentView === 'gallery' ? '#007bff' : '#fff',
-              color: currentView === 'gallery' ? '#fff' : '#000',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          >
-            Gallery
-          </button>
-          <button
-            onClick={() => setCurrentView('upload')}
-            style={{
-              padding: '8px 16px',
-              cursor: 'pointer',
-              backgroundColor: currentView === 'upload' ? '#007bff' : '#fff',
-              color: currentView === 'upload' ? '#fff' : '#000',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          >
-            Upload
-          </button>
-          <button
-            onClick={() => setCurrentView('tags')}
-            style={{
-              padding: '8px 16px',
-              cursor: 'pointer',
-              backgroundColor: currentView === 'tags' ? '#007bff' : '#fff',
-              color: currentView === 'tags' ? '#fff' : '#000',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          >
-            Tags
-          </button>
-        </nav>
-      </header>
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
-      {/* Search Bar */}
-      {currentView === 'gallery' && (
-        <SearchBar onSearch={handleSearch} onClear={handleClearSearch} />
-      )}
+      {/* Protected routes */}
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <GalleryPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/upload"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <UploadPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/tags"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <TagsPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
 
-      {/* Main Content */}
-      <main style={{ flex: 1, overflow: 'auto' }}>
-        {currentView === 'gallery' ? (
-          <MediaGallery searchFilters={searchFilters} />
-        ) : currentView === 'upload' ? (
-          <MediaUpload />
-        ) : (
-          <TagManager />
-        )}
-      </main>
-    </div>
+      {/* Catch all - redirect to gallery */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 

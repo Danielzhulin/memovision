@@ -1,4 +1,5 @@
 mod api;
+mod auth;
 mod db;
 mod models;
 mod commands;
@@ -10,11 +11,21 @@ use tower_http::trace::TraceLayer;
 use tower_http::services::ServeDir;
 use tracing_subscriber;
 use std::net::SocketAddr;
+use axum::http::{header, Method};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    // Load environment variables from .env file
+    dotenvy::dotenv().ok();
+
     // Initialize tracing
     tracing_subscriber::fmt::init();
+
+    // Verify JWT_SECRET is set
+    std::env::var("JWT_SECRET")
+        .expect("JWT_SECRET must be set in environment variables (.env file)");
+
+    tracing::info!("Environment variables loaded successfully");
 
     // Initialize database
     let db = db::Database::new(None)?;
@@ -34,8 +45,18 @@ async fn main() -> anyhow::Result<()> {
         .layer(
             CorsLayer::new()
                 .allow_origin(Any)
-                .allow_methods(Any)
-                .allow_headers(Any)
+                .allow_methods([
+                    Method::GET,
+                    Method::POST,
+                    Method::PUT,
+                    Method::DELETE,
+                    Method::OPTIONS,
+                ])
+                .allow_headers([
+                    header::CONTENT_TYPE,
+                    header::AUTHORIZATION,
+                ])
+                .allow_credentials(false)
         )
         .layer(TraceLayer::new_for_http());
 

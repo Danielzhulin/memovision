@@ -85,7 +85,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ searchFilters }) => 
     if (hasDateFilter && hasTagFilter && searchFilters?.selectedTags) {
       // For now, this is a simple client-side filter
       // In production, you'd want a backend endpoint that supports combined filters
-      items = items.filter((item) => {
+      items = items.filter(() => {
         // This is a placeholder - we'd need to fetch tags for each media item
         // For now, just return all items
         return true;

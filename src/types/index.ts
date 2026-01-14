@@ -14,6 +14,7 @@ export interface MediaItem {
   width?: number;
   height?: number;
   duration?: number;
+  user_id: number;
 }
 
 // Tag types
@@ -21,6 +22,7 @@ export interface Tag {
   id: number;
   name: string;
   created_at: number;
+  user_id: number;
 }
 
 // Search filter types

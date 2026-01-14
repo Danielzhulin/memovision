@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { MediaItem, Tag } from '../types';
+import { AuthResponse, LoginRequest, RegisterRequest, User } from '../types/auth';
 
 // API base URL - defaults to localhost:3000 for development
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -11,6 +12,60 @@ const api = axios.create({
   },
 });
 
+// Add request interceptor to attach token to all requests
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor to handle 401 errors
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Token invalid/expired - clear auth and redirect to login
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+// ===== Authentication API =====
+
+/**
+ * Register a new user
+ */
+export async function register(data: RegisterRequest): Promise<AuthResponse> {
+  const response = await api.post<AuthResponse>('/api/auth/register', data);
+  return response.data;
+}
+
+/**
+ * Login a user
+ */
+export async function login(data: LoginRequest): Promise<AuthResponse> {
+  const response = await api.post<AuthResponse>('/api/auth/login', data);
+  return response.data;
+}
+
+/**
+ * Get current user information
+ */
+export async function getCurrentUser(): Promise<User> {
+  const response = await api.get<User>('/api/auth/me');
+  return response.data;
+}
+
 // ===== Media API =====
 
 /**
@@ -20,9 +75,10 @@ export async function uploadMedia(file: File): Promise<MediaItem> {
   const formData = new FormData();
   formData.append('file', file);
 
+  // Remove the default Content-Type header and let axios set multipart/form-data with boundary
   const response = await api.post<MediaItem>('/api/upload', formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      'Content-Type': undefined,
     },
   });
 

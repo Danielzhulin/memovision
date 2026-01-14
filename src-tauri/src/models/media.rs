@@ -16,6 +16,7 @@ pub struct MediaItem {
     pub width: Option<i32>,
     pub height: Option<i32>,
     pub duration: Option<i32>, // For videos (seconds)
+    pub user_id: i64,         // Foreign key to users table
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -43,7 +44,7 @@ impl MediaType {
 }
 
 impl MediaItem {
-    pub fn new(filename: String, file_path: String, media_type: MediaType, file_size: i64) -> Self {
+    pub fn new(filename: String, file_path: String, media_type: MediaType, file_size: i64, user_id: i64) -> Self {
         let now = chrono::Utc::now().timestamp();
         Self {
             id: None,
@@ -60,6 +61,7 @@ impl MediaItem {
             width: None,
             height: None,
             duration: None,
+            user_id,
         }
     }
 }
