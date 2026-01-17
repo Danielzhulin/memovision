@@ -191,6 +191,7 @@ fn parse_exif_datetime(datetime_str: &str) -> Option<DateTime<Utc>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::{Datelike, Timelike};
 
     #[test]
     fn test_parse_gps_coordinate() {
